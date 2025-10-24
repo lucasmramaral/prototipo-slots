@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protótipo - Configuração de Slots</title>
+    
+    <style>
+        /* Estilo básico para a página de admin */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5; /* Um cinza claro, comum em painéis admin */
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        /* O container principal do formulário */
+        .admin-panel {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden; /* Para o header e footer */
+        }
+
+        /* Cabeçalho do painel */
+        .panel-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid #e0e0e0;
+            background-color: #fafafa;
+        }
+
+        .panel-header h1 {
+            margin: 0;
+            color: #111;
+            font-size: 1.5rem;
+        }
+
+        .panel-header p {
+            margin: 5px 0 0;
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        /* Corpo onde ficam os slots */
+        .panel-body {
+            padding: 30px;
+        }
+        
+        /* Estilo para a "linha" de cada slot */
+        .slot-config {
+            display: flex;
+            flex-wrap: wrap; /* Para responsividade */
+            align-items: center;
+            gap: 20px;
+            padding: 20px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .slot-config:last-child {
+            border-bottom: none;
+        }
+
+        /* Rótulo Fixo (Slot 1, Slot 2...) */
+        .slot-label {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #0056b3;
+            min-width: 80px;
+        }
+        
+        /* Grupo do campo "Título" */
+        .form-group {
+            flex: 1; /* Faz o título ocupar o maior espaço */
+            min-width: 300px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .form-group input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 1rem;
+            box-sizing: border-box; /* Garante que o padding não quebre o layout */
+        }
+        
+        /* Rótulo de ajuda (tooltip) */
+        .form-group .help-text {
+            font-size: 0.8rem;
+            color: #777;
+            margin-top: 5px;
+        }
+
+        /* Grupo do "Status" (Ativo/Inativo) */
+        .status-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 100px;
+        }
+        
+        .status-group label {
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        /* Estilização do Toggle Switch (Checkbox) */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 28px;
+        }
+
+        .switch input { 
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 28px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #28a745; /* Cor verde de "ativo" */
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(22px);
+        }
+
+        /* Rodapé com o botão de Salvar */
+        .panel-footer {
+            padding: 20px 30px;
+            text-align: right;
+            background-color: #fafafa;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .btn-salvar {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .btn-salvar:hover {
+            background-color: #0056b3;
+        }
+        
+        /* Mensagem de sucesso (oculta por padrão) */
+        #save-feedback {
+            color: green;
+            font-weight: bold;
+            margin-right: 20px;
+            display: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="admin-panel">
+        <div class="panel-header">
+            <h1>Configuração de Slots de Seções Personalizadas</h1>
+            <p>Ative e nomeie os slots que aparecerão como seções na Vitrine (Calendário de Cursos).</p>
+        </div>
+
+        <form class="panel-body" onsubmit="simularSalvar(event)">
+            
+            <div class="slot-config">
+                <span class="slot-label">Slot 1</span>
+                <div class="form-group">
+                    <label for="slot-titulo-1">Título da Seção</label>
+                    <input type="text" id="slot-titulo-1" placeholder="Ex: Trilha de Liderança">
+                    <p class="help-text">Este é o nome que aparecerá no Calendário.</p>
+                </div>
+                <div class="status-group">
+                    <label for="slot-status-1">Status</label>
+                    <label class="switch">
+                        <input type="checkbox" id="slot-status-1" checked> <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="slot-config">
+                <span class="slot-label">Slot 2</span>
+                <div class="form-group">
+                    <label for="slot-titulo-2">Título da Seção</label>
+                    <input type="text" id="slot-titulo-2" placeholder="Ex: Grade Básica 2025">
+                    <p class="help-text">Este é o nome que aparecerá no Calendário.</p>
+                </div>
+                <div class="status-group">
+                    <label for="slot-status-2">Status</label>
+                    <label class="switch">
+                        <input type="checkbox" id="slot-status-2" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="slot-config">
+                <span class="slot-label">Slot 3</span>
+                <div class="form-group">
+                    <label for="slot-titulo-3">Título da Seção</label>
+                    <input type="text" id="slot-titulo-3" placeholder="Ex: Cursos Obrigatórios">
+                    <p class="help-text">Este é o nome que aparecerá no Calendário.</p>
+                </div>
+                <div class="status-group">
+                    <label for="slot-status-3">Status</label>
+                    <label class="switch">
+                        <input type="checkbox" id="slot-status-3" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="slot-config">
+                <span class="slot-label">Slot 4</span>
+                <div class="form-group">
+                    <label for="slot-titulo-4">Título da Seção</label>
+                    <input type="text" id="slot-titulo-4" placeholder="Vazio">
+                    <p class="help-text">Este é o nome que aparecerá no Calendário.</p>
+                </div>
+                <div class="status-group">
+                    <label for="slot-status-4">Status</label>
+                    <label class="switch">
+                        <input type="checkbox" id="slot-status-4"> <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="slot-config">
+                <span class="slot-label">Slot 5</span>
+                <div class="form-group">
+                    <label for="slot-titulo-5">Título da Seção</label>
+                    <input type="text" id="slot-titulo-5" placeholder="Vazio">
+                    <p class="help-text">Este é o nome que aparecerá no Calendário.</p>
+                </div>
+                <div class="status-group">
+                    <label for="slot-status-5">Status</label>
+                    <label class="switch">
+                        <input type="checkbox" id="slot-status-5">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="slot-config">
+                <span class="slot-label">Slot 6</span>
+                <div class="form-group">
+                    <label for="slot-titulo-6">Título da Seção</label>
+                    <input type="text" id="slot-titulo-6" placeholder="Vazio">
+                    <p class="help-text">Este é o nome que aparecerá no Calendário.</p>
+                </div>
+                <div class="status-group">
+                    <label for="slot-status-6">Status</label>
+                    <label class="switch">
+                        <input type="checkbox" id="slot-status-6">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+            
+        </form>
+        
+        <div class="panel-footer">
+            <span id="save-feedback">Configurações salvas com sucesso!</span>
+            <button class="btn-salvar" onclick="simularSalvar(event)">Salvar Alterações</button>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript para simular o "Salvar"
+        function simularSalvar(event) {
+            // event.preventDefault() impede o formulário de recarregar a página,
+            // que é o comportamento padrão de um <form>.
+            if(event) event.preventDefault(); 
+            
+            const feedback = document.getElementById('save-feedback');
+            const button = document.querySelector('.btn-salvar');
+            
+            // 1. Mostra a mensagem de sucesso
+            feedback.style.display = 'inline';
+            
+            // 2. Desabilita o botão para evitar clique duplo
+            button.disabled = true;
+            button.innerText = 'Salvando...';
+            
+            // 3. Simula um tempo de "rede" (1.5 segundos)
+            setTimeout(() => {
+                // 4. Esconde a mensagem de feedback
+                feedback.style.display = 'none';
+                
+                // 5. Reabilita o botão
+                button.disabled = false;
+                button.innerText = 'Salvar Alterações';
+                
+                // Opcional: Mostra um alerta para o usuário
+                alert('Configurações salvas!');
+                
+            }, 1500);
+        }
+    </script>
+
+</body>
+</html>
